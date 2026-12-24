@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radiance Games - Daftar Game PS4 HEN</title>
+    <style>
+        :root {
+            --bg-color: #0b1120;
+            --card-bg: #162033;
+            --card-hover: #1e2d47;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --badge-sub-bg: rgba(16, 185, 129, 0.15);
+            --border: #283548;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: #080d18; color: var(--text-main); padding: 22px; line-height: 1.5; }
+        .container { max-width: 1440px; margin: 0 auto; }
+        header {
+            text-align: left; padding: 24px 4px 20px; margin-bottom: 22px;
+            background: transparent; border: 0; border-bottom: 1px solid #26344a;
+            border-radius: 0; box-shadow: none;
+        }
+        header h1 { color: #fff; font-size: 2rem; letter-spacing: .2px; margin-bottom: 3px; text-transform: none; font-weight: 750; }
+        header p.subtitle { font-size: 1rem; color: #a9b8ce; font-weight: 500; letter-spacing: .2px; }
+        header .stats { margin-top: 12px; display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+        .stat-pill {
+            background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent); padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+        }
+        .stat-pill.green { background: var(--badge-sub-bg); border-color: rgba(16, 185, 129, 0.35); color: #34d399; }
+        .controls {
+            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+            background: #111b2c; padding: 12px; border-radius: 12px; border: 1px solid #26344a;
+        }
+        .controls input, .controls select {
+            padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg-color); color: var(--text-main); font-size: 0.95rem; outline: none;
+        }
+        .controls input:focus, .controls select:focus { border-color: var(--accent); }
+        .search-box { flex: 1; min-width: 190px; }
+        .alpha-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 18px; justify-content: center; }
+        .alpha-btn {
+            background: var(--card-bg); color: var(--text-muted); border: 1px solid var(--border);
+            padding: 5px 9px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+        }
+        .alpha-btn.active, .alpha-btn:hover { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+        .game-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 16px; }
+        .game-card {
+            min-width: 0; background: transparent; border: 1px solid transparent; border-radius: 9px;
+            overflow: hidden; display: flex; flex-direction: column; transition: transform .18s, border-color .18s, background .18s;
+            padding: 7px;
+        }
+        .game-card:hover { transform: translateY(-4px); border-color: #354b6a; background: #111b2c; }
+        .cover-wrap {
+            width: 100%; aspect-ratio: 2 / 3; height: auto; background: linear-gradient(145deg, #1e293b, #0f172a);
+            display: flex; align-items: center; justify-content: center; font-size: 2.2rem;
+            color: var(--accent); position: relative; cursor: pointer; overflow: hidden; border-radius: 7px;
+            box-shadow: 0 7px 18px rgba(0,0,0,.28);
+        }
+        .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+        .game-card:hover .cover-wrap img { transform: scale(1.035); }
+        .cover-wrap.no-image img { display: none; }
+        .sub-badge {
+            position: absolute; bottom: 9px; right: 9px;
+            background: rgba(220, 38, 38, 0.68); color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            font-size: .64rem; letter-spacing: .45px; font-weight: 800;
+            padding: 5px 8px; border-radius: 5px;
+            pointer-events: none; z-index: 2;
+            box-shadow: 0 2px 8px rgba(0,0,0,.28);
+        }
+        .game-body { padding: 10px 2px 3px; display: flex; flex-direction: column; flex: 1; }
+        .game-index { font-size: .7rem; color: #71839d; margin-bottom: 3px; }
+        .game-title { font-size: .91rem; font-weight: 650; color: #e8eef8; line-height: 1.35; }
+        .empty-state {
+            grid-column: 1 / -1; text-align: center; padding: 36px;
+            background: var(--card-bg); border: 1px dashed var(--border); border-radius: 10px; color: var(--text-muted);
+        }
+
+        /* Lightbox: hanya memperbesar cover */
+        .lightbox {
+            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92);
+            display: none; align-items: center; justify-content: center;
+            padding: 18px; z-index: 9999;
+        }
+        .lightbox.active { display: flex; }
+        .lightbox-inner {
+            position: relative; max-width: 92vw; max-height: 88vh;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .lightbox img {
+            max-width: 100%; max-height: 88vh; border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); object-fit: contain;
+        }
+        .lightbox-fallback {
+            width: 240px; height: 240px; border-radius: 16px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            font-size: 5rem; color: var(--accent);
+        }
+        .lightbox-close {
+            position: fixed; top: 16px; right: 16px;
+            width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.9); color: #fff; font-size: 1.4rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+
+        footer { text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; }
+        @media (max-width: 1100px) { .game-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+        @media (max-width: 850px) { .game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 12px; } }
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            header { padding: 17px 2px; margin-bottom: 16px; }
+            header h1 { font-size: 1.55rem; }
+            .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px 8px; }
+            .game-card { padding: 4px; }
+            .cover-wrap { font-size: 1.5rem; }
+            .sub-badge { bottom: 6px; right: 6px; font-size: .53rem; padding: 3px 5px; }
+            .game-body { padding: 7px 1px 2px; }
+            .game-title { font-size: .78rem; }
+        }
+        @media (max-width: 380px) { .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Radiance Games</h1>
+            <p class="subtitle">Daftar Game PS4 HEN</p>
+            <div class="stats">
+                <span class="stat-pill" id="totalCount">Total: 0 Game</span>
+                <span class="stat-pill green" id="subCount">Sub Indo: 0 Game</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <input type="text" id="searchInput" class="search-box" placeholder="Cari judul game...">
+            <select id="filterSelect">
+                <option value="all">Semua Game</option>
+                <option value="sub">Hanya Sub Indo</option>
+                <option value="non-sub">Tanpa Sub Indo</option>
+            </select>
+        </div>
+
+        <div class="alpha-bar" id="alphaBar"></div>
+        <div class="game-grid" id="gameGrid"></div>
+
+        <footer>&copy; Radiance Games &mdash; Katalog Daftar Game PS4 HEN (Read-Only)</footer>
+    </div>
+
+    <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+        <button class="lightbox-close" type="button" aria-label="Tutup" onclick="hideLightbox()">&times;</button>
+        <div class="lightbox-inner" onclick="event.stopPropagation()">
+            <img id="lightboxImg" alt="Cover Game" style="display:none;">
+            <div class="lightbox-fallback" id="lightboxFallback" style="display:none;">🎮</div>
+        </div>
+    </div>
+
+    <script>
+        const COVER_EXT = 'jpg'; // Semua cover lokal disimpan di folder covers/ dengan format JPG
+        const CUSTOM_COVERS = {
+            // Gunakan jika nama file cover tidak mengikuti slug otomatis.
+            // Contoh: "GTA V Mod (Sub Indo)": "covers/gta-v-mod.jpg"
+        };
+
+        const GAMES_TITLES = [
+            "A Plague Tale Innocence (Sub Indo)",
+            "A Way Out (Sub Indo)",
+            "ARK : Ultimate Survivor Edition",
+            "Assassins Creed 3 Remastered (Sub indo)",
+            "Assassins Creed Black Flag (Sub indo)",
+            "Assassins Creed Mirage (Sub indo)",
+            "Assassins Creed Odyssey (Sub indo)",
+            "Assassins Creed Origins (Sub indo)",
+            "Assassins Creed Syndicate (Sub Indo)",
+            "Assassins Creed The Ezio Collection (Sub Indo)",
+            "Assassins Creed Unity (Sub Indo)",
+            "Assassins Creed Valhalla (Sub Indo)",
+            "Attack On Titan 2",
+            "Batman Arkham Knight",
+            "Battlefield 1",
+            "Battlefield V",
+            "BLEACH Rebirth Of Souls (Sub indo)",
+            "Bloodborne (Sub Indo)",
+            "Borderlands : Game Of The Year Edition",
+            "Call Of Duty Black Ops 6",
+            "Call Of Duty Modern Warfare 2 cross gen edition",
+            "Call Of Duty Modern Warfare 2019",
+            "Call Of Duty Vanguard",
+            "Captain Tsubasa Rise Of New Champions",
+            "Cars 3 Driven To Win",
+            "Cities Skylines",
+            "Crash Bandicoot 4",
+            "Crash Bandicoot N.Sane Trilogy",
+            "Crash Team Racing : Nitro Fueled",
+            "Cyberpunk 2077 (Sub Indo)",
+            "Dark Soul III",
+            "Days Gone (Sub Indo)",
+            "Dead Island 2 (Sub Indo)",
+            "Death Stranding (Sub Indo)",
+            "Demon Slayer The Hinokami Chronicles",
+            "Detroit (Sub Indo)",
+            "Devil My Cry 5 (Sub Indo)",
+            "DiRT 5",
+            "DiRT Rally 2.0",
+            "Doraemon Story Of Season",
+            "Dragon Age : Inquisition",
+            "Dragon Ball Z Kakarot",
+            "Dragon Dogma : Dark Arisen",
+            "Dread Out",
+            "Dynasty warrior 8",
+            "Dynasty warrior 9",
+            "eFootball PES 2027 Bitbox",
+            "eFootball PES 2027 Eleven Patch Rev 1",
+            "eFootball PES 2027 Monster Patch dp 7.06",
+            "eFootball™ 2027",
+            "Elden Ring Shadow Of The Erdtree (Sub Indo)",
+            "Evil West (Sub Indo)",
+            "F1 24",
+            "Fallout 4",
+            "Far cry 3",
+            "Far Cry 4",
+            "Far Cry 5",
+            "FC 27",
+            "Final Fantasy 7 Remake",
+            "Gang Beast",
+            "Ghost Of Tsusima (Sub Indo)",
+            "God Of War 2018 (Sub Indo)",
+            "God Of War 3 Remastered (Sub Indo)",
+            "God Of War Ragnarok (Sub Indo)",
+            "Gran Turismo 7",
+            "Gran Turismo Sport",
+            "GTA V Mod (Sub Indo)",
+            "GTA V Mod Menu",
+            "Harvest Moon: The Winds Of Atnos",
+            "Hitman 3",
+            "Hogwarts Legacy (Sub Indo)",
+            "Horizon Forbbiden West",
+            "Horizon Zero Dawn (Sub Indo)",
+            "Horse Racing 2016",
+            "Human Fall Flat",
+            "Immortal Fenyx Rising (Sub Indo)",
+            "Infamous Second Son (Sub Indo)",
+            "It Take\'s Two",
+            "Jump Force",
+            "Just Cause 3",
+            "Knack 2",
+            "LEGO City Undercover (Sub Indo)",
+            "LEGO Star Wars Skywalker Saga",
+            "LEGO Super Hero 2",
+            "Lies of P (Sub Indo)",
+            "Like A Dragon : Gaiden The Man Who Erased His Name",
+            "Like A Dragon : Infinite Wealth Ultimate Edition",
+            "Like A Dragon : Ishin! Deluxe Edition",
+            "Like A Dragon : Pirate Yakuza in Hawaii",
+            "Little Big Planet 3",
+            "Little Nightmare",
+            "Little Nightmare II",
+            "Little Nightmare III Deluxe",
+            "Mad Max",
+            "Mafia Definitive Edition (Sub Indo)",
+            "Mafia II Definitive Edition(Sub Indo)",
+            "Mafia III (Sub Indo)",
+            "Marvel Spiderman (Sub Indo)",
+            "Marvel Spiderman Miles Morales (Sub Indo)",
+            "Matchpoint Tennis Championship Legend Edition",
+            "Metal Gear Solid V The Definitive",
+            "Middle Earth Shadow of War",
+            "Minecraft",
+            "Minecraft Legends",
+            "Monster Hunter : World",
+            "Mortal Kombat 11 (Sub Indo)",
+            "Moto GP 25 (Sub Indo)",
+            "Moving Out 2 Deluxe",
+            "MX vs ATV Legends",
+            "MXGP 2019",
+            "Naruto X Boruto Storm Connection",
+            "NBA 2K26",
+            "Need For Speed Heat",
+            "Need For Speed Payback",
+            "Nier : Automata (Sub indo)",
+            "Nioh 2",
+            "Nioh Complete Edition",
+            "No Man\'s Sky",
+            "Olympic Games Tokyo 2020",
+            "One Piece : Pirate Warriors 4",
+            "One Piece Odyssey",
+            "Overcooked",
+            "Overcooked 2",
+            "Persona 3 Reload (Sub Indo)",
+            "Persona 5 royal (Sub Indo)",
+            "Rabbids Party Of Legends",
+            "Ratchet And Clank",
+            "Rayman Legends",
+            "Red Dead Redemption 2 (Sub Indo)",
+            "Resident Evil 2 Remake (Sub Indo)",
+            "Resident Evil 3 Remake (Sub Indo)",
+            "Resident Evil 4 Remake (Sub Indo)",
+            "Resident Evil 5 (Sub Indo)",
+            "Resident Evil 6 (Sub Indo)",
+            "Resident Evil 7 Biohazard (Sub Indo)",
+            "Resident Evil Village Gold Edition (Sub Indo)",
+            "Ride 4",
+            "Rocket League",
+            "Sackboy",
+            "Samurai Warriors 5",
+            "Sekiro (Sub Indo)",
+            "Sengoku Basara 4 (Sub Indo)",
+            "Shadow Of The Collosus",
+            "Sifu (Sub Indo)",
+            "Sleeping Dogs: Definitive Edition (Sub Indo)",
+            "Sniper Elite 5 Deluxe Edition",
+            "Sniper Ghost Warrior Contracs 2",
+            "Sonic Superstars",
+            "SpongeBob SquarePants The Cosmic Shake",
+            "Spongebob The Patrick Star Game",
+            "Star Wars Jedi : Fallen Order (Sub Indo)",
+            "Star Wars Jedi : Survivor (Sub Indo)",
+            "Story Of Season: Friends Of Mineral Town (Sub Indo)",
+            "Story Of Season: Pioneers Of Olive Town",
+            "Stray (Sub Indo)",
+            "Street Fighter 6",
+            "Subnautica",
+            "Tekken 7",
+            "The Crew 2",
+            "The Last Of Us 2 (Sub Indo)",
+            "The Last Of Us Remastered (Sub Indo)",
+            "The Order : 1886",
+            "The Sims 2",
+            "The Sims 4",
+            "The Witcher 3 (Sub Indo)",
+            "Tom Clancy\'s Ghost Recon Wildlands Ultimate Edition",
+            "Tomb Rider : Definitive Edition",
+            "Tony Hawk\'s Pro Skater 1+2",
+            "Tools Up",
+            "Toy Story 3",
+            "Transformers Earthspark Expedition",
+            "Transformers Fall of Cybertron",
+            "Transformers Rise of The Dark Spark",
+            "Two Point Campus",
+            "UFC 4",
+            "Uncharted 4 (Sub Indo)",
+            "Uncharted Nathan Drake Collection (Sub Indo)",
+            "Uncharted The Lost Legacy (Sub Indo)",
+            "Unravel Two",
+            "Upin & Ipin Universe",
+            "Watch Dog 1 (Sub Indo)",
+            "Watch Dog Legion",
+            "Watchdog 2 (Sub Indo)",
+            "Wo Long : Fallen Dinasty (Sub Indo)",
+            "Wobbly Life",
+            "WRC Generation The FIA WRC Official Game",
+            "WWE 2K25",
+            "Yakuza 3 Kiwami Dark ties (Sub Indo)"
+        ];
+
+        function toSlug(title) {
+            return title
+                .toLowerCase()
+                .normalize('NFKD')
+                .replace(/[^\w\s-]/g, '')
+                .trim()
+                .replace(/[\s_]+/g, '-');
+        }
+
+        function getCoverPath(title) {
+            if (CUSTOM_COVERS[title]) return CUSTOM_COVERS[title];
+            return `covers/${toSlug(title)}.${COVER_EXT}`;
+        }
+
+        function hasSubIndo(title) {
+            return /sub\s*indo/i.test(title);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        let selectedLetter = 'SEMUA';
+        const gameGrid = document.getElementById('gameGrid');
+        const searchInput = document.getElementById('searchInput');
+        const filterSelect = document.getElementById('filterSelect');
+        const alphaBar = document.getElementById('alphaBar');
+        const totalCount = document.getElementById('totalCount');
+        const subCount = document.getElementById('subCount');
+
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxFallback = document.getElementById('lightboxFallback');
+
+        function openLightbox(src) {
+            if (src) {
+                lightboxImg.src = src;
+                lightboxImg.style.display = 'block';
+                lightboxFallback.style.display = 'none';
+            } else {
+                lightboxImg.removeAttribute('src');
+                lightboxImg.style.display = 'none';
+                lightboxFallback.style.display = 'flex';
+            }
+            lightbox.classList.add('active');
+        }
+
+        function hideLightbox() {
+            lightbox.classList.remove('active');
+            lightboxImg.removeAttribute('src');
+        }
+
+        function closeLightbox(e) {
+            if (e.target === lightbox) hideLightbox();
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') hideLightbox();
+        });
+
+        function renderAlphaBar() {
+            const letters = ['SEMUA', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+            alphaBar.innerHTML = '';
+            letters.forEach(letter => {
+                const btn = document.createElement('button');
+                btn.className = 'alpha-btn' + (selectedLetter === letter ? ' active' : '');
+                btn.textContent = letter;
+                btn.onclick = () => { selectedLetter = letter; renderAlphaBar(); renderGames(); };
+                alphaBar.appendChild(btn);
+            });
+        }
+
+        function updateStats() {
+            totalCount.textContent = `Total: ${GAMES_TITLES.length} Game`;
+            subCount.textContent = `Sub Indo: ${GAMES_TITLES.filter(hasSubIndo).length} Game`;
+        }
+
+        function renderGames() {
+            updateStats();
+            const keyword = searchInput.value.toLowerCase().trim();
+            const filterMode = filterSelect.value;
+
+            const filtered = GAMES_TITLES.filter(title => {
+                const matchKeyword = title.toLowerCase().includes(keyword);
+                const isSub = hasSubIndo(title);
+                const matchSub = filterMode === 'all' || (filterMode === 'sub' && isSub) || (filterMode === 'non-sub' && !isSub);
+                const matchLetter = selectedLetter === 'SEMUA' || title.trim().charAt(0).toUpperCase() === selectedLetter;
+                return matchKeyword && matchSub && matchLetter;
+            });
+
+            gameGrid.innerHTML = '';
+            if (filtered.length === 0) {
+                gameGrid.innerHTML = '<div class="empty-state">Tidak ada game yang cocok dengan pencarian atau filter.</div>';
+                return;
+            }
+
+            filtered.forEach((title, idx) => {
+                const isSub = hasSubIndo(title);
+                const coverSrc = getCoverPath(title);
+
+                const card = document.createElement('div');
+                card.className = 'game-card';
+
+                const coverWrap = document.createElement('div');
+                coverWrap.className = 'cover-wrap';
+                coverWrap.title = 'Klik untuk memperbesar cover';
+
+                const img = document.createElement('img');
+                img.src = coverSrc;
+                img.alt = title;
+                img.loading = 'lazy';
+
+                const fallbackIcon = document.createElement('span');
+                fallbackIcon.textContent = '🎮';
+                fallbackIcon.style.display = 'none';
+
+                let loadedSrc = '';
+                img.onload = () => { loadedSrc = coverSrc; };
+                img.onerror = () => {
+                    coverWrap.classList.add('no-image');
+                    fallbackIcon.style.display = 'inline';
+                    loadedSrc = '';
+                };
+
+                coverWrap.addEventListener('click', () => openLightbox(loadedSrc));
+
+                coverWrap.appendChild(img);
+                coverWrap.appendChild(fallbackIcon);
+
+                if (isSub) {
+                    const badge = document.createElement('span');
+                    badge.className = 'sub-badge';
+                    badge.textContent = 'SUB INDO';
+                    coverWrap.appendChild(badge);
+                }
+
+                const body = document.createElement('div');
+                body.className = 'game-body';
+                body.innerHTML = `
+                    <div class="game-index">#${idx + 1}</div>
+                    <div class="game-title">${escapeHtml(title)}</div>
+                `;
+
+                card.appendChild(coverWrap);
+                card.appendChild(body);
+                gameGrid.appendChild(card);
+            });
+        }
+
+        searchInput.addEventListener('input', renderGames);
+        filterSelect.addEventListener('change', renderGames);
+        renderAlphaBar();
+        renderGames();
+    </script>
+</body>
+</html>
